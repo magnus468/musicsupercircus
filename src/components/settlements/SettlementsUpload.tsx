@@ -6,6 +6,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import {
+  periodFromFileName,
+  periodFromRoyaltyPeriod,
+  warnerDistributionKey,
+} from "@/lib/warnerPeriod";
 
 // Map common Swedish/English STIM headers → settlements column names.
 // Keys are lower-cased + trimmed when looked up.
@@ -187,22 +192,6 @@ const parseYearMonth = (raw: string | undefined | null, end = false): string | n
 // Statementperiod från filnamn: Statement_2026-01-01_2026-06-30.csv -> 2026 / H1
 // Kvartalsfiler (t.ex. 2026-07-01_2026-09-30) får egen nyckel WC-2026Q3, så att
 // flera avräkningar inom samma halvår inte krockar. Halvårsfiler behåller H1/H2.
-const periodFromFileName = (fileName: string): { year: string; half: string } | null => {
-  const m = fileName.match(/(\d{4})-(\d{2})-\d{2}(?:_(\d{4})-(\d{2})-\d{2})?/);
-  if (!m) return null;
-  const startMonth = Number(m[2]);
-  if (m[3] && m[4]) {
-    const span = (Number(m[3]) - Number(m[1])) * 12 + Number(m[4]) - startMonth + 1;
-    if (span <= 3) return { year: m[1], half: `Q${Math.ceil(startMonth / 3)}` };
-  }
-  return { year: m[1], half: startMonth <= 6 ? "H1" : "H2" };
-};
-
-const periodFromRoyaltyPeriod = (raw: string | undefined): { year: string; half: string } | null => {
-  const m = String(raw ?? "").match(/^(\d{4})(\d{2})/);
-  if (!m) return null;
-  return { year: m[1], half: Number(m[2]) <= 6 ? "H1" : "H2" };
-};
 
 const parseWcmRows = (
   data: Record<string, string>[],
@@ -211,7 +200,7 @@ const parseWcmRows = (
   const first = data[0] ?? {};
   const period =
     periodFromFileName(fileName) ?? periodFromRoyaltyPeriod(first["royalty_period"]);
-  const distribution_key = period ? `WC-${period.year}${period.half}` : "WC-okänd";
+  const distribution_key = warnerDistributionKey(period);
   const distribution = period
     ? `Warner/Chappell ${period.half} ${period.year}`
     : "Warner/Chappell";
