@@ -185,13 +185,20 @@ const parseYearMonth = (raw: string | undefined | null, end = false): string | n
 };
 
 // Statementperiod från filnamn: Statement_2026-01-01_2026-06-30.csv -> 2026 / H1
-const periodFromFileName = (fileName: string): { year: string; half: "H1" | "H2" } | null => {
-  const m = fileName.match(/(\d{4})-(\d{2})-\d{2}/);
+// Kvartalsfiler (t.ex. 2026-07-01_2026-09-30) får egen nyckel WC-2026Q3, så att
+// flera avräkningar inom samma halvår inte krockar. Halvårsfiler behåller H1/H2.
+const periodFromFileName = (fileName: string): { year: string; half: string } | null => {
+  const m = fileName.match(/(\d{4})-(\d{2})-\d{2}(?:_(\d{4})-(\d{2})-\d{2})?/);
   if (!m) return null;
-  return { year: m[1], half: Number(m[2]) <= 6 ? "H1" : "H2" };
+  const startMonth = Number(m[2]);
+  if (m[3] && m[4]) {
+    const span = (Number(m[3]) - Number(m[1])) * 12 + Number(m[4]) - startMonth + 1;
+    if (span <= 3) return { year: m[1], half: `Q${Math.ceil(startMonth / 3)}` };
+  }
+  return { year: m[1], half: startMonth <= 6 ? "H1" : "H2" };
 };
 
-const periodFromRoyaltyPeriod = (raw: string | undefined): { year: string; half: "H1" | "H2" } | null => {
+const periodFromRoyaltyPeriod = (raw: string | undefined): { year: string; half: string } | null => {
   const m = String(raw ?? "").match(/^(\d{4})(\d{2})/);
   if (!m) return null;
   return { year: m[1], half: Number(m[2]) <= 6 ? "H1" : "H2" };
@@ -224,7 +231,8 @@ const parseWcmRows = (
     rows.push({
       work_title,
       work_key: val("tango_work_code"),
-      amount: parseDotNumber(val("amount_paid")),
+      // Avräkningens slutsaldo är beloppet efter källskatt.
+      amount: parseDotNumber(val("amount_paid_less_tax") ?? val("amount_paid")),
       distribution,
       distribution_key,
       publisher: "MSCE",
@@ -407,7 +415,9 @@ export const SettlementsUpload = () => {
         setProgress(`Laddar upp ${inserted + batch.length} / ${rowsToInsert.length}…`);
         const { error } = await supabase.from("settlements").insert(batch);
         if (error) {
-          throw new Error(error.message);
+          throw new Error(
+            `${error.message} (efter ${inserted} av ${rowsToInsert.length} rader — ta bort avräkningen och ladda upp igen)`
+          );
         }
         inserted += batch.length;
       }
