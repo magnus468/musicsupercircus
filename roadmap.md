@@ -30,3 +30,4 @@
 
 - [ ] Inspelningsrättigheter: omslag ska alltid hämtas från Dropbox (release-mappen). Genomsökning av Dropbox-mappen pågår (mappstruktur kartlagd, omslagsmapping kvar) — hitta omslags-jpg per release, lägg in som omslagslänk i inspelningarna och säk att nattsynken inte tappar dem.
 - [x] Fix: saving a settlement-to-work match timed out (moved to faster server save)
+- [x] Warner Q3 2026 högst upp i avräkningslistan: kvartalsnycklar (WC-2026Q3) får rätt tidsvärde i sorteringen; fyra tester godkända och inloggad kontroll visar Warner/Chappell Q3 2026 (413 050,05 kr) överst i 2026.

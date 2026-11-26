@@ -59,7 +59,10 @@ export function payoutChronoValue(label: string | null, distributionKey: string)
     if (monthIndex >= 0) return (monthIndex + 1) * 1000;
   }
 
-  // Warner-nycklar: WC-2026H1 / WC-2026H2
+  // Warner-nycklar: WC-2026Q1 … WC-2026Q4 (kvartal), WC-2026H1 / WC-2026H2 (halvår)
+  const quarterMatch = distributionKey.match(/^WC-\d{4}Q(\d)/i);
+  if (quarterMatch) return Number(quarterMatch[1]) * 3000;
+
   const halfMatch = distributionKey.match(/^WC-\d{4}H(\d)/i);
   if (halfMatch) return Number(halfMatch[1]) * 6000;
 

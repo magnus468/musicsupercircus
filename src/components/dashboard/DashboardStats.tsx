@@ -21,6 +21,10 @@ const periodSortDate = (label: string): number => {
   if (monthMatch) {
     return Number(monthMatch[2]) * 100 + (MONTH_INDEX[monthMatch[1].toLowerCase()] ?? 0);
   }
+  const quarterMatch = label.match(/Q([1-4])\s*(\d{4})/i);
+  if (quarterMatch) {
+    return Number(quarterMatch[2]) * 100 + Number(quarterMatch[1]) * 3;
+  }
   const halfMatch = label.match(/H([12])\s*(\d{4})/i);
   if (halfMatch) {
     return Number(halfMatch[2]) * 100 + (halfMatch[1] === "2" ? 12 : 6);
