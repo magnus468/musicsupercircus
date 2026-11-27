@@ -258,10 +258,10 @@ Deno.serve(async (req) => {
         const byProject = candidates.filter(
           (c) => c.project && key(c.project) === key(project),
         );
-        if (byProject.length === 1) return byProject[0];
-        if (byProject.length > 1) {
-          return bestByCreators(byProject, words);
-        }
+        // Samma titel + projekt räcker inte: upphovspersonerna måste också överlappa,
+        // annars är det ett annat verk (t.ex. två olika "Top Dog" i Top Dog S2).
+        const hit = bestByCreators(byProject, words);
+        if (hit) return hit;
       }
       const byCreator = candidates.filter((c) => overlaps(words, nameWords(c.creators)));
       if (byCreator.length === 1) return byCreator[0];
