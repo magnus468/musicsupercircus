@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Project monitoring: entydiga titel-/projektverk med okända upphovspersoner uppdateras utan dubblett; kända olika upphovspersoner hålls fortsatt separata. Synkfunktionen driftsatt utan extra synkkörning. Enkel borttagningsbekräftelse och korrekta sparresultat verifierade inloggat med simulerad sparning; 15 tester godkända och katalogdata orörda.
 - [x] Förtydliga royaltyvyn: MSC:s egen andel visas separat från klientroyalties med release-/källunderlag; klientkortets roll förtydligad. Fem tester och inloggad visningskontroll godkända; andelar och sparade avräkningar orörda.
 - [ ] Rätta äldre MSC-avräkning som pekar på Embark; inväntar besked om vilket MSC-bolag som ska vara dokumentets mottagare, alternativt att testavräkningen ska tas bort.
 - [x] Jämför Reprtoir med våra inspelningsrättigheter utifrån Magnus skärminspelningar och presentera prioriterade förslag.

@@ -274,11 +274,10 @@ const ReviewWorks = () => {
                             size="icon"
                             title="Ta bort från listan (behöver inte matchas)"
                             aria-label={`Ta bort ${uw.work_title} från listan`}
-                            onClick={(e) => {
+                            onClick={async (e) => {
                               e.stopPropagation();
-                              if (!confirm(`Ta bort "${uw.work_title}" från omatchade? Intäkterna finns kvar i avräkningarna.`)) return;
-                              dismiss("unmatched_settlements", uw.work_title);
-                              toast.success("Borttagen från omatchade");
+                              await dismiss("unmatched_settlements", uw.work_title,
+                                `Ta bort "${uw.work_title}" från omatchade? Intäkterna finns kvar i avräkningarna.`);
                             }}
                           >
                             <Trash2 className="h-4 w-4 text-muted-foreground" />

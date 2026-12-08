@@ -29,18 +29,31 @@ export const useReviewDismissals = () => {
     restorePosition.current = null;
   }, [data]);
   const isDismissed = (section: string, key: string) => set.has(`${section}:${key}`);
-  const dismiss = async (section: string, key: string) => {
-    if (!confirm("Ta bort från granskningslistan? Ärendet visas inte igen.")) return;
+  const dismiss = async (section: string, key: string, confirmation = "Ta bort från granskningslistan? Ärendet visas inte igen."): Promise<boolean> => {
+    if (!confirm(confirmation)) return false;
+    await qc.cancelQueries({ queryKey: ["review_dismissals"] });
     restorePosition.current = captureReviewRemovalPosition();
-    qc.setQueryData(["review_dismissals"], new Set(set).add(`${section}:${key}`));
-    const { data: u } = await supabase.auth.getUser();
-    const { error } = await (supabase as any).from("review_dismissals")
-      .upsert({ section, item_key: key, dismissed_by: u.user?.id ?? null }, { onConflict: "section,item_key" });
-    if (error) {
-      qc.invalidateQueries({ queryKey: ["review_dismissals"] });
-      return toast.error("Kunde inte ta bort från listan");
+    const item = `${section}:${key}`;
+    qc.setQueryData<Set<string>>(["review_dismissals"], (current) => new Set(current).add(item));
+    try {
+      const { data: u, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      const { error } = await (supabase as any).from("review_dismissals")
+        .upsert({ section, item_key: key, dismissed_by: u.user?.id ?? null }, { onConflict: "section,item_key" });
+      if (error) throw error;
+    } catch {
+      restorePosition.current = captureReviewRemovalPosition();
+      qc.setQueryData<Set<string>>(["review_dismissals"], (current) => {
+        const restored = new Set(current);
+        restored.delete(item);
+        return restored;
+      });
+      void qc.invalidateQueries({ queryKey: ["review_dismissals"] });
+      toast.error("Kunde inte ta bort från listan");
+      return false;
     }
     toast.success("Borttagen från granskningslistan");
+    return true;
   };
   return { isDismissed, dismiss, isLoading };
 };
